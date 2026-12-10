@@ -1,0 +1,83 @@
+---
+sidebar_position: 4
+---
+
+# 読み込みと保存を実装する
+
+先に [ローカルサーバーでページを開く](./local-server) の手順で、編集中のアプリを開いておきます。まず保存メッセージの置き場所を HTML に用意し、次に JavaScript で読み込みと保存を行います。
+
+## 読み込みと保存を組み込む
+
+### 1. 保存の状態を表示する場所を作る
+
+`index.html` の `ul` の直前に、保存に問題があった場合のメッセージを表示する要素を追加します。
+
+```html
+<p id="storage-status" role="status"></p>
+```
+
+### 2. 起動時に配列を読み込む
+
+`app.js` の `const tasks = [];` を次のコードに置き換えます。`getItem()` はキーが見つからないと `null` を返します。保存データを読めない場合に備え、`try` と `catch` でエラーを扱います。
+
+```js
+const storageStatus = document.querySelector('#storage-status');
+const storageKey = 'practical-programming-2026.study-todo';
+
+function loadTasks() {
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved === null) {
+      return [];
+    }
+
+    const data = JSON.parse(saved);
+    if (Array.isArray(data) && data.every(isTask)) {
+      return data;
+    }
+  } catch {
+    // 保存データにアクセスできない場合も、空のリストから始める。
+  }
+
+  storageStatus.textContent = '保存済みの学習リストを読み込めませんでした。';
+  return [];
+}
+
+function isTask(task) {
+  return task !== null && typeof task === 'object'
+    && typeof task.text === 'string' && typeof task.done === 'boolean';
+}
+
+function saveTasks() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(tasks));
+    storageStatus.textContent = '';
+  } catch {
+    storageStatus.textContent = '保存できませんでした。再読み込みすると変更が失われます。';
+  }
+}
+
+const tasks = loadTasks();
+```
+
+`Array.isArray()` で配列か確認し、`every(isTask)` で全要素が学習項目の形になっているかを調べます。読み込んだデータに問題があっても、空の一覧から操作を続けられるようにしています。
+
+### 3. 変更のたびに保存する
+
+`app.js` にある次の3行の**それぞれ直後**に `saveTasks();` を1行追加します。これで、配列が変更された直後に最新の状態を保存できます。ソースの末尾にある `renderTasks();` は、読み込んだ内容を最初に画面へ表示するために使います。
+
+```js
+task.done = checkbox.checked;
+tasks.splice(index, 1);
+tasks.push({ text: text, done: false });
+```
+
+## どの順番で呼ばれるか
+
+| 時点 | 実行する処理 | 確かめる内容 |
+|:---|:---|:---|
+| ページを開いたとき | `loadTasks()` → `renderTasks()` | 保存済みの配列を先に取り出してから一覧を作る |
+| 項目を追加・完了・削除したとき | 配列を変更 → `saveTasks()` | 変更前の情報ではなく、操作後の情報を保存する |
+| 読み込みや保存に失敗したとき | 保存メッセージを更新 | どの時点で保存が使えなかったか分かる |
+
+[動作確認と振り返り](./practice)に進みます。

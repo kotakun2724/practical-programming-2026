@@ -4,139 +4,22 @@ sidebar_position: 1
 
 # 第12回 学習項目を完了・削除する
 
-[第11回](../lec11/intro)では、追加のたびに画面の一覧へ要素を1つ足しました。今回は文字列と完了状態を **配列**にまとめます。追加・完了・削除のたびに、配列の内容に合わせて画面を更新します。
+前回は入力した文字をそのまま一覧に追加しました。今回は、項目名と完了状態を配列で管理します。その配列を使って画面を更新し、チェックと削除を実装します。
 
-## 1件分のデータを表す
+## 今回の目標
 
-JavaScript の**オブジェクト**は、値を名前と組にして持つことができます。次の例では、`text` と `done` が1件分の学習項目を表します。`false` は未完了、`true` は完了です。
+1. 配列にオブジェクトを入れ、添字とプロパティを使って値を読む。
+2. 一覧を作り直す処理と、1行だけを変更する処理を追う。
+3. チェックと削除が配列および画面にどう表れるか説明する。
 
-```js
-const task = { text: '単語を10個復習する', done: false };
-task.done = true;
-```
+## 100分の進め方
 
-複数の項目は配列 `tasks` に入れます。`tasks.push(task)` は末尾への追加、`tasks.splice(index, 1)` は添字 `index` の位置から1件の削除です。添字は 0 から数えます。`const` で宣言した配列でも、要素の追加や削除はできます。
+| 目安 | セクション | 取り組むこと |
+|:---|:---|:---|
+| 10分 | 導入・準備 | 前回のページで、文字を入力すると項目が表示されることを確かめて始めます。 |
+| 20分 | [配列とオブジェクトで項目を表す](./task-data) | 複数の項目の追加・更新・削除をコンソールで試す |
+| 20分 | [配列から画面を作る](./rendering) | 配列の添字と、イベントで操作する行の対応を追う |
+| 30分 | [完了と削除を実装する](./build) | チェックボックスと削除ボタン、完了時の表示を作る |
+| 20分 | [動作確認と振り返り](./practice) | 添字が変わる操作や同名の項目を使って確かめる |
 
-## 配列をもとにリストを表示する
-
-`app.js` 全体を次のコードに置き換えます。イベント登録で使う `() => { ... }` は、その操作が起きたときに実行する関数の書き方です。
-
-```js title="app.js"
-const form = document.querySelector('#task-form');
-const input = document.querySelector('#task-input');
-const list = document.querySelector('#task-list');
-const tasks = [];
-
-function renderTasks() {
-  list.replaceChildren();
-
-  for (let index = 0; index < tasks.length; index += 1) {
-    const task = tasks[index];
-    const item = document.createElement('li');
-    item.className = 'task';
-    item.classList.toggle('is-done', task.done);
-
-    const label = document.createElement('label');
-
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.checked = task.done;
-
-    const text = document.createElement('span');
-    text.textContent = task.text;
-    label.append(checkbox, text);
-
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.textContent = '削除';
-    remove.setAttribute('aria-label', '削除: ' + task.text);
-
-    checkbox.addEventListener('change', () => {
-      task.done = checkbox.checked;
-      item.classList.toggle('is-done', task.done);
-    });
-
-    remove.addEventListener('click', () => {
-      tasks.splice(index, 1);
-      renderTasks();
-      input.focus();
-    });
-
-    item.append(label, remove);
-    list.append(item);
-  }
-}
-
-form.addEventListener('submit', (event) => {
-  event.preventDefault();
-  const text = input.value.trim();
-
-  if (text === '') {
-    input.focus();
-    return;
-  }
-
-  tasks.push({ text: text, done: false });
-  renderTasks();
-  form.reset();
-  input.focus();
-});
-
-renderTasks();
-```
-
-- `renderTasks()` は、一覧を空にしてから配列の順番で行を作ります。追加と削除のたびに作り直すので、各削除ボタンに対応する添字も振り直されます。
-- チェックしたときは `checkbox.checked` を `task.done` に保存して、その行に `is-done` クラスを付け外しします。この操作ではほかの行に変更がないので、その行だけ更新します。
-- チェックボックスと項目名を同じ `label` に入れると、項目名をクリックしてもチェックを切り替えられます。`aria-label` に項目名を含めると、読み上げツールでどの項目を削除するか分かります。
-
-## 完了した行に取り消し線を付ける
-
-`style.css` の末尾に追加します。
-
-```css title="style.css の末尾"
-#task-list {
-  padding-left: 0;
-  list-style: none;
-}
-
-.task {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 0;
-  border-top: 1px solid #c8d8d3;
-}
-
-.task label {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.task.is-done span {
-  text-decoration: line-through;
-}
-
-.task button {
-  flex-shrink: 0;
-  color: #172a2d;
-  background: #fff;
-}
-
-.task button:hover {
-  background: #edf3f0;
-}
-```
-
-`.task.is-done span` は、`task` と `is-done` の両方のクラスが付いた行の中の `span` を選びます。
-
-## ブラウザで確認する
-
-1. 項目を3件追加します。中央の項目にチェックを付け、取り消し線が現れることを確認します。
-2. チェックを外し、未完了に戻ることを確認します。
-3. 中央の項目だけ削除し、前後の2件が残ることを確認します。そのあと末尾の項目を削除して、添字がずれていないか確かめます。
-
-ここまでで、1回ページを開いている間は学習リストを使えます。次回は、[再読み込みしても学習項目が残るようにします](../lec13/intro)。
+動作確認と振り返りは授業内で行います。提出は不要です。

@@ -1,0 +1,107 @@
+---
+sidebar_position: 4
+---
+
+# 画面にスタイルを適用する
+
+作業中の `index.html` に CSS を読み込む行を加え、`style.css` を作ります。最初は `body` と `.panel` まで試し、背景と配置が変わるか確かめてから、フォームの指定を追加しましょう。
+
+## CSS をリンクする
+
+`index.html` と同じフォルダに `style.css` を作ります。`index.html` の `head` 内、`title` の直後に次の1行を追加します。`./style.css` は「同じフォルダにある `style.css`」を指します。
+
+```html
+<link rel="stylesheet" href="./style.css">
+```
+
+## どこに何を指定するか
+
+例えば `body { margin: 0; }` の `body` は、スタイルの対象を選ぶ**セレクタ**です。波括弧の中の `margin: 0` は、余白の種類と値を指定しています。`.panel` は `class="panel"` を持つ要素に、`#task-input` は `id="task-input"` を持つ要素に適用されます。
+
+```css title="style.css"
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: clamp(1rem, 5vw, 3rem);
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+  color: #172a2d;
+  background: #edf3f0;
+}
+
+.panel {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 5vw, 2rem);
+  background: #fff;
+  border: 1px solid #c8d8d3;
+  border-radius: 1rem;
+}
+
+h1 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+h2 {
+  margin-top: 1.75rem;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+#task-input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+input,
+button {
+  font: inherit;
+}
+
+#task-input,
+button {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #59736e;
+  border-radius: 0.4rem;
+}
+
+button {
+  color: #fff;
+  background: #146354;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #104b40;
+}
+
+:focus-visible {
+  outline: 3px solid #9b4b00;
+  outline-offset: 2px;
+}
+```
+
+### 余白と幅の見方
+
+- `padding` は枠の内側の余白で、`margin` は枠の外側の余白です。`margin: 0 auto` は左右の余白を均等に取ります。
+- `max-width` は横幅の上限です。`rem` はページの基準となる文字サイズに対する単位で、`vw` はブラウザの表示幅に対する単位です。`clamp(1rem, 5vw, 2rem)` は、表示幅に応じた値を `1rem` から `2rem` の範囲に収めます。
+- `display: flex` で入力欄とボタンを横に並べ、`flex-wrap: wrap` で、狭いときに折り返せるようにします。
+
+## ルールを追加するたびに見る箇所
+
+| 追加したルール | 確認する変化 |
+|:---|:---|
+| `body` と `.panel` | ページ全体の背景と、中央の白い部分を区別できる |
+| `h1` と `h2` | タイトルのすぐ上の余白が小さくなり、一覧までの間隔が空く |
+| `.form-row` と `#task-input` | 横幅に余裕があるときは横並びになり、狭いときは折り返せる |
+| `button:hover` と `:focus-visible` | ポインターを載せたときと、Tab で移動したときに手がかりが出る |
+
+[動作確認と振り返り](./practice)に進みます。

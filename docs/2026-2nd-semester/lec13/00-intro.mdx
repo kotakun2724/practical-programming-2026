@@ -4,103 +4,22 @@ sidebar_position: 1
 
 # 第13回 ブラウザにデータを保存する
 
-[第12回](../lec12/intro)で使った配列は、ページを再読み込みすると空になります。今回は **localStorage** を使って同じブラウザに配列の内容を保存します。追加・完了・削除をしたら保存し、ページを開いたときに読み込みます。
+前回までは、再読み込みすると項目が消える作りでした。今回は同じブラウザでページを開き直しても、学習項目と完了状態を取り出せるようにします。
 
-## ローカルサーバーで確認する
+## 今回の目標
 
-この回からは、ブラウザで `http://localhost:8000/` を開いて動作を確認します。端末で `study-todo` フォルダに移動し、Python 3 が入っていれば次のコマンドを実行します。
+1. ローカルサーバーを起動し、同じオリジンで確認する。
+2. 配列を JSON 文字列に変換し、読み込み時に配列へ戻す。
+3. 追加・完了・削除で保存し、再読み込み後の結果を検証する。
 
-```bash
-python3 -m http.server --bind 127.0.0.1 8000
-```
+## 100分の進め方
 
-Windows で `python3` が見つからない場合は、Python 3 の起動に普段使っている `py -3` などに置き換えます。エディタのローカルサーバー機能を使う場合は、その機能が表示した URL を使って構いません。端末でサーバーを止めるときは `Ctrl+C` を押します。
+| 目安 | セクション | 取り組むこと |
+|:---|:---|:---|
+| 10分 | 導入・準備 | 前回のフォルダを使います。今日はブラウザで開く URL を最初に確認します。 |
+| 20分 | [ローカルサーバーでページを開く](./local-server) | 端末から配信し、保存場所を決めるオリジンを理解する |
+| 20分 | [localStorageとJSON](./storage-json) | キーに対応する値を保存し、配列と文字列の変換を試す |
+| 30分 | [読み込みと保存を実装する](./build) | 読み込み結果を検査し、配列を変更する3か所で保存する |
+| 20分 | [動作確認と振り返り](./practice) | 再読み込みや保存値の確認で、画面と保存の違いを調べる |
 
-ブラウザは、プロトコル・ホスト名・ポート番号が同じ場所（**オリジン**）ごとに localStorage を管理します。授業中は同じ URL を使い続けてください。HTML ファイルを直接開いたときの保存動作はブラウザによって異なります。
-
-## 配列を文字列に変換する
-
-localStorage は、名前（キー）と文字列の組でデータを保存します。`JSON.stringify()` は配列やオブジェクトを JSON という文字列形式に変え、`JSON.parse()` は JSON から JavaScript の値を取り出します。
-
-```js
-const sample = [{ text: 'CSSを復習する', done: true }];
-const json = JSON.stringify(sample);
-const restored = JSON.parse(json);
-console.log(restored[0].done); // true
-```
-
-## 読み込みと保存を組み込む
-
-### 1. 保存の状態を表示する場所を作る
-
-`index.html` の `ul` の直前に、保存に問題があった場合のメッセージを表示する要素を追加します。
-
-```html
-<p id="storage-status" role="status"></p>
-```
-
-### 2. 起動時に配列を読み込む
-
-`app.js` の `const tasks = [];` を次のコードに置き換えます。`getItem()` はキーが見つからないと `null` を返します。保存データを読めない場合に備え、`try` と `catch` でエラーを扱います。
-
-```js
-const storageStatus = document.querySelector('#storage-status');
-const storageKey = 'practical-programming-2026.study-todo';
-
-function loadTasks() {
-  try {
-    const saved = localStorage.getItem(storageKey);
-    if (saved === null) {
-      return [];
-    }
-
-    const data = JSON.parse(saved);
-    if (Array.isArray(data) && data.every(isTask)) {
-      return data;
-    }
-  } catch {
-    // 保存データにアクセスできない場合も、空のリストから始める。
-  }
-
-  storageStatus.textContent = '保存済みの学習リストを読み込めませんでした。';
-  return [];
-}
-
-function isTask(task) {
-  return task !== null && typeof task === 'object'
-    && typeof task.text === 'string' && typeof task.done === 'boolean';
-}
-
-function saveTasks() {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(tasks));
-    storageStatus.textContent = '';
-  } catch {
-    storageStatus.textContent = '保存できませんでした。再読み込みすると変更が失われます。';
-  }
-}
-
-const tasks = loadTasks();
-```
-
-`Array.isArray()` で配列か確認し、`every(isTask)` で全要素が学習項目の形になっているかを調べます。読み込んだデータに問題があっても、空の一覧から操作を続けられるようにしています。
-
-### 3. 変更のたびに保存する
-
-`app.js` にある次の3行の**それぞれ直後**に `saveTasks();` を1行追加します。これで、配列が変更された直後に最新の状態を保存できます。ソースの末尾にある `renderTasks();` は、読み込んだ内容を最初に画面へ表示するために使います。
-
-```js
-task.done = checkbox.checked;
-tasks.splice(index, 1);
-tasks.push({ text: text, done: false });
-```
-
-## ブラウザで確認する
-
-1. 項目を2件追加し、片方にだけチェックを付けます。
-2. ページを再読み込みします。2件の文字とチェックの状態が残っていることを確認します。
-3. 1件削除して再読み込みし、削除した項目が戻らないことを確認します。
-
-保存されないときは、3か所に `saveTasks()` があるか確認しましょう。開発者ツールに「Application」や「Storage」パネルがある場合は、Local Storage の一覧で上のキーと保存値を確認できます。保存された一覧は、同じブラウザの同じオリジンで使えます。
-
-次回は、[完了状況で絞り込めるようにして、アプリを仕上げます](../lec14/intro)。
+動作確認と振り返りは授業内で行います。提出は不要です。

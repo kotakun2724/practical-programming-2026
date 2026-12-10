@@ -1,0 +1,62 @@
+---
+sidebar_position: 4
+---
+
+# 入力した項目を一覧に追加する
+
+HTML の一覧を空にして、JavaScript から入力値を追加します。最初に読み込みと要素の取得を確認し、次に送信時の処理を組み立てると原因を切り分けやすくなります。
+
+## JavaScript を読み込む
+
+同じフォルダに `app.js` を作り、`index.html` の `head` 内に次の行を追加します。`defer` を付けると、HTML の読み取りが終わってから JavaScript が実行されます。
+
+```html
+<script src="./app.js" defer></script>
+```
+
+最初から並んでいた例の `li` 要素を削除して、一覧を空にします。`id` は JavaScript から一覧を見つけるために使います。
+
+```html
+<ul id="task-list"></ul>
+```
+
+## 入力を受け取って一覧に足す
+
+ブラウザは HTML を読み込み、JavaScript で調べたり変更したりできる**要素の木**を作ります。これを **DOM**（Document Object Model）と呼びます。`document.querySelector()` で、CSS と同じ書き方のセレクタを使って要素を探せます。
+
+```js title="app.js"
+const form = document.querySelector('#task-form');
+const input = document.querySelector('#task-input');
+const list = document.querySelector('#task-list');
+
+function addTask(event) {
+  event.preventDefault();
+  const text = input.value.trim();
+
+  if (text === '') {
+    input.focus();
+    return;
+  }
+
+  const item = document.createElement('li');
+  item.textContent = text;
+  list.append(item);
+  form.reset();
+  input.focus();
+}
+
+form.addEventListener('submit', addTask);
+```
+
+1. `const` で値に名前を付けます。ここでは HTML のフォーム、入力欄、一覧をそれぞれ探しておきます。
+2. `addEventListener('submit', addTask)` は、フォームが送信されたときに呼ぶ関数を登録します。ボタンと Enter キーの両方に対応できます。
+3. `event.preventDefault()` でフォーム送信に伴うページ移動を止めます。`trim()` で前後の空白を除き、残った文字がなければ `return` で処理を終えます。
+4. `createElement()` で `li` を作り、入力を `textContent` に設定して、一覧に追加します。`textContent` を使うと、入力に山括弧が含まれていても文字のまま表示されます。
+
+## 処理を止める場所と、続ける場所
+
+入力が空白だけの場合は `trim()` の結果が空文字列になり、`return` でその送信処理を終えます。新しい要素を作るのは、この判定を通過した後です。入力が有効なときは、行を追加してから `reset()` でフォームを初期状態に戻します。最後に `focus()` で入力欄へ戻るので、続けて次の項目を入力できます。
+
+動作を追いたいときは、`const text = input.value.trim();` の次に一時的に `console.log(text);` を置いてください。空白だけ送った場合と有効な文字を送った場合を比べたら、確認用の行は外します。
+
+[動作確認と振り返り](./practice)に進みます。

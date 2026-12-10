@@ -1,0 +1,109 @@
+---
+sidebar_position: 4
+---
+
+# 絞り込みと表示件数を実装する
+
+前回の実装に、表示条件の選択欄、条件に合わせた行の表示、件数を加えます。先に選択欄と件数を表示できる場所を作り、次にフォームやチェックボックスの動きと結び付けます。
+
+## 表示を選べるようにする
+
+`index.html` の `h2` と保存メッセージ（`storage-status`）の間に追加します。
+
+```html
+<div class="list-options">
+  <label for="filter">表示</label>
+  <select id="filter">
+    <option value="all">すべて</option>
+    <option value="active">未完了</option>
+    <option value="done">完了</option>
+  </select>
+</div>
+<p id="task-status" role="status"></p>
+```
+
+`select` は選択肢を表示します。例えば「未完了」を選ぶと、JavaScript からは `filter.value` で `active` が得られます。`role="status"` を付けた段落は、表示件数の変化を読み上げツールにも伝えられます。
+
+## 一覧に表示する行を選ぶ
+
+`app.js` の冒頭にある `const list = ...` のすぐ後に追加します。
+
+```js
+const filter = document.querySelector('#filter');
+const taskStatus = document.querySelector('#task-status');
+```
+
+`renderTasks()` では `list.replaceChildren();` の直後で、表示件数を `let shown = 0;` に初期化します。数えながら値を更新するため、ここでは `let` を使います。次に、`for` の中の `const task = tasks[index];` の直後に以下の条件を追加します。`continue` はその回の残りを飛ばして、次の項目に進みます。
+
+```js
+if (filter.value === 'active' && task.done) {
+  continue;
+}
+if (filter.value === 'done' && !task.done) {
+  continue;
+}
+```
+
+同じループ内の `list.append(item);` の直後に `shown += 1;` を追加します。ループが閉じた後、`renderTasks()` の末尾に件数を表示する1行を追加します。
+
+```js
+taskStatus.textContent = '表示中: ' + shown + ' 件 / 全 ' + tasks.length + ' 件';
+```
+
+配列にはすべての項目が残ります。例えば「未完了」を選ぶと、完了した項目の行だけがスキップされます。「すべて」に戻すと再び見えるようになります。
+
+## 操作に合わせて画面を更新する
+
+`app.js` の末尾にある、最初の表示を行う `renderTasks();` の直前に1行追加します。
+
+```js
+filter.addEventListener('change', renderTasks);
+```
+
+「未完了」の表示中に項目を完了にした場合は、その項目を一覧から隠します。チェックボックスの `change` イベントを処理している箇所を次のコードに置き換えます。「すべて」では今までどおり行だけを更新し、絞り込み中は一覧を描き直して選択欄にフォーカスを移します。
+
+```js
+checkbox.addEventListener('change', () => {
+  task.done = checkbox.checked;
+  saveTasks();
+
+  if (filter.value === 'all') {
+    item.classList.toggle('is-done', task.done);
+  } else {
+    renderTasks();
+    filter.focus();
+  }
+});
+```
+
+新しく追加した未完了項目が見えるように、フォームの `submit` 処理内で `saveTasks();` と `renderTasks();` の間に `filter.value = 'all';` を追加します。
+
+## 表示を整える
+
+`style.css` で `font: inherit;` を指定したルールと、入力欄・ボタンに枠線と余白を指定したルールの両方に、セレクタ `select` を追加します。例えばフォントのルールは次の形になります。
+
+```css
+input,
+button,
+select {
+  font: inherit;
+}
+```
+
+続けて `style.css` の末尾に追加します。
+
+```css
+.list-options {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+```
+
+## 変更する箇所を区切って確認する
+
+1. HTML と CSS を保存したら、3つの選択肢が表示されることを確かめます。この時点で表示を切り替える処理はまだ追加途中です。
+2. JavaScript の条件分岐と件数を追加したら、未完了1件と完了1件で各選択肢を試します。
+3. イベント処理を追加したら、絞り込み中にチェックを切り替え、行が消えた直後に選択欄へフォーカスが移ることを確認します。さらに入力フォームで新しい項目を追加し、表示が「すべて」に戻ることを確かめます。
+
+[総合確認と振り返り](./practice)へ進みます。

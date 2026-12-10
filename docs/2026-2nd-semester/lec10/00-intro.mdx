@@ -4,103 +4,22 @@ sidebar_position: 1
 
 # 第10回 CSSで見た目を整える
 
-[第9回](../lec09/intro)で作った画面に、CSS で色・余白・横幅を指定します。最後に、ブラウザの幅を変えて入力欄とボタンの配置を確認します。
+第9回で作った `index.html` を開き、入力欄と一覧が表示されることを確認しましょう。今回は同じページに CSS を読み込み、余白・配色・狭い画面での配置を整えます。
 
-## CSS をリンクする
+## 今回の目標
 
-`index.html` と同じフォルダに `style.css` を作ります。`index.html` の `head` 内、`title` の直後に次の1行を追加します。`./style.css` は「同じフォルダにある `style.css`」を指します。
+1. 要素名・クラス・ID のセレクタを見分ける。
+2. 枠の内側と外側の余白を区別し、Flexbox で入力欄を配置する。
+3. 開発者ツールで、どのスタイルが使われているか確かめる。
 
-```html
-<link rel="stylesheet" href="./style.css">
-```
+## 100分の進め方
 
-## どこに何を指定するか
+| 目安 | セクション | 取り組むこと |
+|:---|:---|:---|
+| 10分 | 導入・準備 | 第9回と同じ `study-todo` フォルダを開いて始めましょう。 |
+| 20分 | [CSSの読み込みとセレクタ](./selectors) | HTML と CSS を結び付け、指定の対象と上書きを調べる |
+| 20分 | [余白・横幅・Flexbox](./layout) | ボックスモデルと狭い画面での折り返しを確かめる |
+| 30分 | [画面にスタイルを適用する](./build) | 学習 ToDo にレイアウト・配色・フォーカスの見た目を加える |
+| 20分 | [動作確認と振り返り](./practice) | 広い画面と狭い画面、キーボード操作で確認する |
 
-例えば `body { margin: 0; }` の `body` は、スタイルの対象を選ぶ**セレクタ**です。波括弧の中の `margin: 0` は、余白の種類と値を指定しています。`.panel` は `class="panel"` を持つ要素に、`#task-input` は `id="task-input"` を持つ要素に適用されます。
-
-```css title="style.css"
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  padding: clamp(1rem, 5vw, 3rem);
-  font-family: system-ui, sans-serif;
-  line-height: 1.6;
-  color: #172a2d;
-  background: #edf3f0;
-}
-
-.panel {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: clamp(1rem, 5vw, 2rem);
-  background: #fff;
-  border: 1px solid #c8d8d3;
-  border-radius: 1rem;
-}
-
-h1 {
-  margin: 0;
-  line-height: 1.2;
-}
-
-h2 {
-  margin-top: 1.75rem;
-}
-
-.form-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-#task-input {
-  flex: 1 1 12rem;
-  min-width: 0;
-}
-
-input,
-button {
-  font: inherit;
-}
-
-#task-input,
-button {
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #59736e;
-  border-radius: 0.4rem;
-}
-
-button {
-  color: #fff;
-  background: #146354;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #104b40;
-}
-
-:focus-visible {
-  outline: 3px solid #9b4b00;
-  outline-offset: 2px;
-}
-```
-
-### 余白と幅の見方
-
-- `padding` は枠の内側の余白で、`margin` は枠の外側の余白です。`margin: 0 auto` は左右の余白を均等に取ります。
-- `max-width` は横幅の上限です。`rem` はページの基準となる文字サイズに対する単位で、`vw` はブラウザの表示幅に対する単位です。`clamp(1rem, 5vw, 2rem)` は、表示幅に応じた値を `1rem` から `2rem` の範囲に収めます。
-- `display: flex` で入力欄とボタンを横に並べ、`flex-wrap: wrap` で、狭いときに折り返せるようにします。
-
-## ブラウザで確認する
-
-1. 保存して再読み込みし、背景の色と入力欄の並びが変わったことを確認します。
-2. ブラウザの横幅を狭めます。文字や操作ボタンが画面からはみ出さず、必要に応じて折り返すことを確認します。
-3. `Tab` キーを押して入力欄と「追加」に移動し、どこを操作できるか輪郭で分かることを確認します。
-
-スタイルが反映されないときは、まず `link` の `href` とファイル名が一致するか確かめましょう。次にブラウザの開発者ツールの「要素（Elements）」を開き、`main` を選んで `.panel` の設定が適用されているか見てみましょう。
-
-次回は、[JavaScript で入力した項目を一覧に追加します](../lec11/intro)。
+動作確認と振り返りは授業内で行います。提出は不要です。

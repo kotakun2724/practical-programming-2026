@@ -1,0 +1,42 @@
+---
+sidebar_position: 2
+---
+
+# 配列とオブジェクトで項目を表す
+
+## 項目に情報を持たせる
+
+項目名だけを保存するなら文字列1つで足ります。完了したかも覚えておくには、名前を付けた値を組にして持つ**オブジェクト**を使えます。`task.text` と `task.done` のようにドットで、オブジェクトが持つ**プロパティ**を読み書きします。
+
+```js
+const task = { text: '単語を10個復習する', done: false };
+console.log(task.text);
+task.done = true;
+console.log(task.done);
+```
+
+`done` は真偽値で、`false` を未完了、`true` を完了として扱います。文字列の `'false'` は文字の並びです。今回は真偽値を保存します。
+
+## 複数の項目をまとめる
+
+配列には、並び順のある複数の値を入れられます。画面の上から順に、添字 0、1、2 の項目を表示します。次の例をコンソールで試せます。
+
+```js
+const sampleTasks = [
+  { text: 'HTML を読む', done: false },
+  { text: 'CSS を読む', done: false }
+];
+
+sampleTasks.push({ text: 'JavaScript を試す', done: false });
+sampleTasks[1].done = true;
+sampleTasks.splice(0, 1);
+console.log(sampleTasks);
+```
+
+`push()` は末尾へ追加し、`splice(0, 1)` は添字 0 から1件を削除します。上の例では、`splice()` の後に「CSS を読む」が添字 0 に移ります。配列を `const` にしても、その中身を `push()` や `splice()` で変えることはできます。
+
+## 添字を手で追う
+
+削除前の添字 1 は「CSS を読む」です。削除後に同じ添字 1 を見ると、どの項目になるでしょうか。削除した後の一覧に古い添字を使い続けると何が困るかを考えてから、次に進みます。
+
+[配列から画面を作る](./rendering)

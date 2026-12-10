@@ -1,0 +1,58 @@
+---
+sidebar_position: 4
+---
+
+# 学習ToDoの画面を作る
+
+ここでは、ブラウザのタブに出す設定、入力フォーム、学習リストの順に画面を読み解きます。すでにフォルダに試し書きしたファイルがある場合は、次のコードに置き換えましょう。
+
+## 入力フォームのあるページを作る
+
+`study-todo` フォルダを作り、その中に UTF-8 で `index.html` を保存します。名前の末尾が `.html.txt` になっていないか確認しましょう。
+
+```html title="index.html"
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学習 ToDo</title>
+</head>
+<body>
+  <main class="panel">
+    <h1>学習 ToDo</h1>
+    <p>今日取り組むことを一つずつ追加しましょう。</p>
+
+    <form id="task-form">
+      <label for="task-input">学習項目</label>
+      <div class="form-row">
+        <input id="task-input" name="task" type="text" required maxlength="80">
+        <button type="submit">追加</button>
+      </div>
+    </form>
+
+    <section aria-labelledby="list-heading">
+      <h2 id="list-heading">学習リスト</h2>
+      <ul id="task-list">
+        <li>HTML の資料を読む</li>
+        <li>フォームを作る</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
+```
+
+- `head` には文字コードやタブのタイトルを、`body` にはページに表示する内容を書きます。
+- `<h1>学習 ToDo</h1>` のように、開始タグと終了タグで内容を囲んで要素を作ります。タグに付ける `id` や `type` などを**属性**と呼びます。
+- `ul` は順序のない一覧で、各項目を `li` で表します。`id` は同じページ内で重複させず、`class` は複数の要素で共有できます。
+- `label` の `for` と入力欄の `id` をそろえると、「学習項目」をクリックして入力欄に移れます。`required` は必須入力、`maxlength` は入力できる文字数の上限です。
+- `aria-labelledby` はこのまとまりの名前を見出しと結び付けます。
+
+## 画面とコードを見比べる
+
+1. 保存してブラウザを再読み込みし、タブに出る文字とページ内に出る大見出しを見つけます。タブは `title`、画面の大見出しは `h1` に対応します。
+2. フォームの「学習項目」をクリックします。カーソルが入力欄に入る理由を、`for` と `id` を指しながら説明しましょう。
+3. 2件のサンプル行を見つけます。どちらも `ul` の内側に `li` として書かれています。JavaScript を加える第11回に、コードで行を追加できるようにします。
+
+[動作確認と振り返り](./practice)に進みます。

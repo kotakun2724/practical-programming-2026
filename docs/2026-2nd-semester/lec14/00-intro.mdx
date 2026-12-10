@@ -6,118 +6,24 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # 第14回 学習ToDoアプリを仕上げる
 
-[第13回](../lec13/intro)までに、項目の追加・完了・削除と、ブラウザへの保存ができるようになりました。今回は「すべて」「未完了」「完了」を切り替えて表示できるようにし、アプリを通して動作を確認します。
+前回までに、項目を追加・完了・削除してブラウザに保存できるようになりました。今回は「すべて」「未完了」「完了」を切り替えて表示し、一連の操作を通して動作を確かめます。
 
 <a href={useBaseUrl('/examples/study-todo/index.html')}>完成した学習 ToDo アプリを開く</a>
 
-## 表示を選べるようにする
+## 今回の目標
 
-`index.html` の `h2` と保存メッセージ（`storage-status`）の間に追加します。
+1. 画面に出す項目を、完了状態と選択中の条件から決める。
+2. 件数表示とキーボードで操作したときの動きを整える。
+3. 操作と期待する結果を書き出し、機能を組み合わせて確認する。
 
-```html
-<div class="list-options">
-  <label for="filter">表示</label>
-  <select id="filter">
-    <option value="all">すべて</option>
-    <option value="active">未完了</option>
-    <option value="done">完了</option>
-  </select>
-</div>
-<p id="task-status" role="status"></p>
-```
+## 100分の進め方
 
-`select` は選択肢を表示します。例えば「未完了」を選ぶと、JavaScript からは `filter.value` で `active` が得られます。`role="status"` を付けた段落は、表示件数の変化を読み上げツールにも伝えられます。
+| 目安 | セクション | 取り組むこと |
+|:---|:---|:---|
+| 10分 | 導入・準備 | 第13回と同じ URL で前回のアプリを開きます。完成見本は最後のページから試せます。 |
+| 15分 | [条件分岐と絞り込み](./filtering) | 真偽値と表示条件の組を使って、表示する行を手で追う |
+| 15分 | [動作確認の組み立て方](./test-design) | 操作前の状態、操作、期待する結果を分けて考える |
+| 35分 | [絞り込みと表示件数を実装する](./build) | 表示欄を加え、操作後の一覧とフォーカスを更新する |
+| 25分 | [総合確認と振り返り](./practice) | 完成したアプリで入力から保存・再表示までを通して試す |
 
-## 一覧に表示する行を選ぶ
-
-`app.js` の冒頭にある `const list = ...` のすぐ後に追加します。
-
-```js
-const filter = document.querySelector('#filter');
-const taskStatus = document.querySelector('#task-status');
-```
-
-`renderTasks()` では `list.replaceChildren();` の直後で、表示件数を `let shown = 0;` に初期化します。数えながら値を更新するため、ここでは `let` を使います。次に、`for` の中の `const task = tasks[index];` の直後に以下の条件を追加します。`continue` はその回の残りを飛ばして、次の項目に進みます。
-
-```js
-if (filter.value === 'active' && task.done) {
-  continue;
-}
-if (filter.value === 'done' && !task.done) {
-  continue;
-}
-```
-
-同じループ内の `list.append(item);` の直後に `shown += 1;` を追加します。ループが閉じた後、`renderTasks()` の末尾に件数を表示する1行を追加します。
-
-```js
-taskStatus.textContent = '表示中: ' + shown + ' 件 / 全 ' + tasks.length + ' 件';
-```
-
-配列にはすべての項目が残ります。例えば「未完了」を選ぶと、完了した項目の行だけがスキップされます。「すべて」に戻すと再び見えるようになります。
-
-## 操作に合わせて画面を更新する
-
-`app.js` の末尾にある、最初の表示を行う `renderTasks();` の直前に1行追加します。
-
-```js
-filter.addEventListener('change', renderTasks);
-```
-
-「未完了」の表示中に項目を完了にした場合は、その項目を一覧から隠します。チェックボックスの `change` イベントを処理している箇所を次のコードに置き換えます。「すべて」では今までどおり行だけを更新し、絞り込み中は一覧を描き直して選択欄にフォーカスを移します。
-
-```js
-checkbox.addEventListener('change', () => {
-  task.done = checkbox.checked;
-  saveTasks();
-
-  if (filter.value === 'all') {
-    item.classList.toggle('is-done', task.done);
-  } else {
-    renderTasks();
-    filter.focus();
-  }
-});
-```
-
-新しく追加した未完了項目が見えるように、フォームの `submit` 処理内で `saveTasks();` と `renderTasks();` の間に `filter.value = 'all';` を追加します。
-
-## 表示を整える
-
-`style.css` で `font: inherit;` を指定したルールと、入力欄・ボタンに枠線と余白を指定したルールの両方に、セレクタ `select` を追加します。例えばフォントのルールは次の形になります。
-
-```css
-input,
-button,
-select {
-  font: inherit;
-}
-```
-
-続けて `style.css` の末尾に追加します。
-
-```css
-.list-options {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-```
-
-## 通しで動作を確認する
-
-| 試す操作 | 期待する結果 |
-|:---|:---|
-| 2件追加し、1件を完了にして「未完了」「完了」を切り替える | 各表示に該当する1件が出て、件数は「1 件 / 全 2 件」になる |
-| 「未完了」で表示されている項目を完了にする | その行が消え、件数は「0 件 / 全 2 件」になる |
-| 「完了」の表示中に新しい項目を追加する | 表示が「すべて」に戻り、新しい項目を確認できる |
-| 項目を1件削除してから再読み込みする | 削除した項目は戻らず、残りの文字と完了状態が保持される |
-| ウィンドウを狭め、Tab キーでフォームや一覧を操作する | 項目名やボタンが画面内に収まり、操作中の位置が分かる |
-
-完成したアプリのコードと見比べる場合は、3つのファイルを同じフォルダに保存し、[第13回の起動手順](../lec13/intro#ローカルサーバーで確認する)で開いてください。
-
-- <a href={useBaseUrl('/examples/study-todo/index.html')} download>index.html</a>
-- <a href={useBaseUrl('/examples/study-todo/style.css')} download>style.css</a>
-- <a href={useBaseUrl('/examples/study-todo/app.js')} download>app.js</a>
-
-授業の最後に、項目を追加してから再読み込みするまでの間に「配列」「画面」「保存データ」がいつ変わるかを、自分のコードを指しながら説明してみましょう。
+動作確認と振り返りは授業内で行います。提出は不要です。
