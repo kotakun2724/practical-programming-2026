@@ -14,12 +14,12 @@ const FeatureList = [
     ),
   },
   {
-    title: 'Web開発',
+    title: '後期の授業',
     Svg: require('@site/static/img/undraw_docusaurus_tree.svg').default,
     description: (
       <>
-        後期ではJava, JavaScript, その他WEB技術を用いて
-        WEBサービスやアプリケーションの開発を行います。
+        第3クォーターはAOJを使ったアルゴリズム演習です。
+        第4クォーターは振り返りと、これから学びたい内容のアンケートから始めます。
       </>
     ),
   },
