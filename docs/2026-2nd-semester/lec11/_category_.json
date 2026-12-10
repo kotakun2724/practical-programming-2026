@@ -1,0 +1,8 @@
+{
+    "label": "第11回: JavaScriptで項目を追加する",
+    "position": 11,
+    "link": {
+        "type": "generated-index",
+        "description": "変数、関数、DOM、イベントを使い、フォームに入力した学習項目を画面に追加します。"
+    }
+}

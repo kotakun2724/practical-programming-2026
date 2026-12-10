@@ -1,0 +1,8 @@
+{
+    "label": "第12回: 学習項目を完了・削除する",
+    "position": 12,
+    "link": {
+        "type": "generated-index",
+        "description": "配列とオブジェクトで学習項目を管理し、完了と削除の操作を実装します。"
+    }
+}

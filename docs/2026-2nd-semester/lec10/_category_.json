@@ -1,0 +1,8 @@
+{
+    "label": "第10回: CSSで見た目を整える",
+    "position": 10,
+    "link": {
+        "type": "generated-index",
+        "description": "セレクタや余白、横幅の指定を使って、学習ToDoアプリを読みやすく整えます。"
+    }
+}

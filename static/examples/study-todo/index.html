@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学習 ToDo</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main class="panel">
+    <h1>学習 ToDo</h1>
+    <p>今日取り組むことを一つずつ追加しましょう。</p>
+
+    <form id="task-form">
+      <label for="task-input">学習項目</label>
+      <div class="form-row">
+        <input id="task-input" name="task" type="text" required maxlength="80">
+        <button type="submit">追加</button>
+      </div>
+    </form>
+
+    <section aria-labelledby="list-heading">
+      <h2 id="list-heading">学習リスト</h2>
+      <div class="list-options">
+        <label for="filter">表示</label>
+        <select id="filter">
+          <option value="all">すべて</option>
+          <option value="active">未完了</option>
+          <option value="done">完了</option>
+        </select>
+      </div>
+      <p id="task-status" role="status"></p>
+      <p id="storage-status" role="status"></p>
+      <ul id="task-list"></ul>
+    </section>
+  </main>
+</body>
+</html>

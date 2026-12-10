@@ -19,7 +19,7 @@ const FeatureList = [
     description: (
       <>
         第3クォーターはAOJを使ったアルゴリズム演習です。
-        第4クォーターは振り返りと、これから学びたい内容のアンケートから始めます。
+        第4クォーターはHTML・CSS・JavaScriptで学習ToDoアプリを作ります。
       </>
     ),
   },

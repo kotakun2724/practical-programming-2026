@@ -1,0 +1,8 @@
+{
+    "label": "第13回: ブラウザにデータを保存する",
+    "position": 13,
+    "link": {
+        "type": "generated-index",
+        "description": "JSONとlocalStorageを使い、再読み込みしても学習項目が残るようにします。"
+    }
+}
